@@ -1,0 +1,116 @@
+<div class="card bg-base-100 w-1/2 mx-auto flex flex-col p-6 rounded-lg shadow-lg">
+  <div class="card-title justify-center text-3xl text-primary"> Sign up </div>
+  <div class="card-body w-full">
+
+
+    <ul class="steps w-full mb-6">
+      <li class="step" [class.step-primary]="currentStep() >= 1">
+        Credentials
+      </li>
+      <li class="step" [class.step-primary]="currentStep() >= 2">
+        Profile
+      </li>
+    </ul>
+
+    @if (currentStep() === 1) {
+    <form (submit)="nextStep($event)" class="flex flex-col gap-4 w-full">
+      <input type="email" placeholder="Email" class="input w-full" [formField]="registerForm.email" />
+
+      @for (error of registerForm.email().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <input type="text" placeholder="Display Name" class="input w-full" [formField]="registerForm.displayName" />
+
+      @for (error of registerForm.displayName().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <input type="password" placeholder="Password" class="input w-full" [formField]="registerForm.password" />
+
+      @for (error of registerForm.password().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <div class="flex items-center justify-end gap-3 mt-4">
+        <button (click)="cancel()" type="button" class="btn">
+          Cancel
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+          Next
+        </button>
+      </div>
+    </form>
+    }
+
+    <!-- STEP 2: Profile -->
+    @if (currentStep() === 2) {
+    <form (submit)="register($event)" class="flex flex-col gap-4 w-full">
+      <!-- Gender -->
+      <label class="font-semibold">Gender</label>
+
+      <select class="select w-full" [formField]="registerForm.gender">
+        <option value="" disabled>Select gender</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+
+      @for (error of registerForm.gender().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <!-- Date of Birth -->
+      <label class="font-semibold">Date of Birth</label>
+
+      <input type="date" class="input w-full" [formField]="registerForm.dateOfBirth" />
+
+      @for (error of registerForm.dateOfBirth().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <!-- City -->
+      <input type="text" placeholder="City" class="input w-full" [formField]="registerForm.city" />
+
+      @for (error of registerForm.city().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <!-- Country -->
+      <input type="text" placeholder="Country" class="input w-full" [formField]="registerForm.country" />
+
+      @for (error of registerForm.country().errors(); track $index) {
+      <span class="text-error text-sm">
+        {{ error.message }}
+      </span>
+      }
+
+      <div class="flex items-center justify-end gap-3 mt-4">
+        <button (click)="prevStep()" type="button" class="btn">
+          Back
+        </button>
+
+        <button (click)="cancel()" type="button" class="btn">
+          Cancel
+        </button>
+
+        <button type="submit" class="btn btn-primary" [disabled]="registerForm().invalid()">
+          Register
+        </button>
+      </div>
+    </form>
+    }
+  </div>
+</div>
