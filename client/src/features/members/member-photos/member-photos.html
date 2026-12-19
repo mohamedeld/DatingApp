@@ -1,0 +1,30 @@
+@if (photos.isLoading()) {
+<div class="flex justify-center items-center h-full">
+  <span class="loading loading-spinner loading-lg text-primary"></span>
+</div>
+} @else if (photos.error()) {
+<div class="alert alert-error">
+  <p>Something went wrong while loading photos.</p>
+</div>
+} @else if (photos.value(); as memberPhotos) {
+
+@if (memberPhotos.length > 0) {
+<div class="grid grid-cols-4 auto-rows-min gap-3 p-5 h-[65vh] overflow-auto">
+  @for (photo of memberPhotos; track photo.id) {
+  <div class="relative flex justify-center">
+    <img src="{{photo.url}}" alt="photo of member" class="w-full rounded-lg" [class.opacity-30]="!photo.isApproved">
+    @if (!photo.isApproved) {
+    <div class="absolute bottom-2 badge self-center badge-error">Awaiting approval</div>
+    }
+  </div>
+  }
+</div>
+} @else {
+<div class="flex justify-center items-center h-full">
+  <p class="text-gray-500">This member hasn't uploaded any photos yet.</p>
+</div>
+}
+
+} @else {
+<p>No photos available.</p>
+}

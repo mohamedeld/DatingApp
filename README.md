@@ -1,5 +1,16 @@
 # DatingApp Udemy Course repository
 
+## Local API configuration
+
+Configure Cloudinary credentials outside source control with .NET user secrets:
+
+```powershell
+cd API
+dotnet user-secrets set "CloudinarySettings:CloudName" "<your-cloud-name>"
+dotnet user-secrets set "CloudinarySettings:ApiKey" "<your-api-key>"
+dotnet user-secrets set "CloudinarySettings:ApiSecret" "<your-api-secret>"
+```
+
 This is the updated repository for the .Net 9.0, Angular 20 and Tailwind/DaisyUI version of the course remastered as at June 2025
 
 View a demo of this app [here](https://dating-app-course.azurewebsites.net).   You just need to register a user and sign in to see it in action.  Note: This is using the free version of Azure Sql DB which auto-pauses when not in use so the first request may take some time.  

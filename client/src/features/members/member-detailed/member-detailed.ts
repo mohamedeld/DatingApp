@@ -1,9 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { filter } from 'rxjs';
+import { Member } from '../../../shared/models/member.model';
 
 @Component({
-  imports: [],
+  imports: [AsyncPipe, RouterOutlet, RouterLinkActive, RouterLink],
   selector: 'app-member-detailed',
   styleUrl: './member-detailed.css',
   templateUrl: './member-detailed.html',
 })
-export class MemberDetailed {}
+export default class MemberDetailed implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  id = input<string>()
+  protected member = signal<Member | undefined>(undefined)
+  protected title = signal<string | undefined>('Profile');
+
+
+  ngOnInit(): void {
+    this.route.data.subscribe({
+      next: data => this.member.set(data['member']),
+    })
+    this.title.set(this.route.firstChild?.snapshot?.title)
+
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe({
+      next: () => {
+        this.title.set(this.route.firstChild?.snapshot?.title)
+      }
+    })
+  }
+}

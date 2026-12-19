@@ -12,6 +12,15 @@ public class PhotoService : IPhotoService
     private readonly Cloudinary _cloudinary;
     public PhotoService(IOptions<CloudinarySettings> config)
     {
+        if (string.IsNullOrWhiteSpace(config.Value.CloudName)
+            || string.IsNullOrWhiteSpace(config.Value.ApiKey)
+            || string.IsNullOrWhiteSpace(config.Value.ApiSecret))
+        {
+            throw new InvalidOperationException(
+                "Cloudinary configuration is missing. Set CloudinarySettings:CloudName, " +
+                "CloudinarySettings:ApiKey, and CloudinarySettings:ApiSecret.");
+        }
+
         var account = new Account(
             config.Value.CloudName,
             config.Value.ApiKey,
