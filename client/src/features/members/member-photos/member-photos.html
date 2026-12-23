@@ -8,23 +8,39 @@
 </div>
 } @else if (photos.value(); as memberPhotos) {
 
+@if (memberService.editMode()) {
+<app-image-upload (uploadFile)="onUploadImage($event)" [loading]="isLoading()" />
+}
+@else {
 @if (memberPhotos.length > 0) {
 <div class="grid grid-cols-4 auto-rows-min gap-3 p-5 h-[65vh] overflow-auto">
   @for (photo of memberPhotos; track photo.id) {
   <div class="relative flex justify-center">
-    <img src="{{photo.url}}" alt="photo of member" class="w-full rounded-lg" [class.opacity-30]="!photo.isApproved">
+    <img [src]="photo.url" alt="Photo of member" class="w-full rounded-lg" [class.opacity-30]="!photo.isApproved" />
+
     @if (!photo.isApproved) {
-    <div class="absolute bottom-2 badge self-center badge-error">Awaiting approval</div>
+    <div class="absolute bottom-2 badge badge-error self-center">
+      Awaiting approval
+    </div>
+    }
+    @if (accountService.currentUser()?.id === memberService.member()?.id) {
+    <app-star-button [disabled]="photo.url === memberService.member()?.imageUrl || !photo.isApproved"
+      [selected]="photo.url === memberService.member()?.imageUrl" (clickEvent)="setMainPhoto(photo)"
+      class="absolute top-1 right-1" />
+    <app-delete-button [disabled]="photo.url === memberService.member()?.imageUrl" (clickEvent)="deletePhoto(photo.id)"
+      class="absolute top-1 left-1" />
     }
   </div>
   }
 </div>
-} @else {
+}@else {
 <div class="flex justify-center items-center h-full">
-  <p class="text-gray-500">This member hasn't uploaded any photos yet.</p>
+  <p class="text-gray-500">
+    This member hasn't uploaded any photos yet.
+  </p>
 </div>
+
+}
 }
 
-} @else {
-<p>No photos available.</p>
 }

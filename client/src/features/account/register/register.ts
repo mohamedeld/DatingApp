@@ -9,6 +9,8 @@ import {
 } from '@angular/forms/signals';
 import { RegisterCreds } from '../../../shared/models/auth.model';
 import { AccountService } from '../../../core/services/account-service';
+import { ToastService } from '../../../core/services/core/services/toast-service';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField],
@@ -18,7 +20,8 @@ import { AccountService } from '../../../core/services/account-service';
 })
 export class Register {
   private accountService = inject(AccountService);
-
+  private toast = inject(ToastService);
+  private router = inject(Router);
   cancelRegister = output<boolean>();
 
   currentStep = signal<number>(1);
@@ -86,10 +89,11 @@ export class Register {
 
     this.accountService.register(this.registerModel()).subscribe({
       next: (result) => {
-        console.log('Registration successful:', result);
+        this.toast.success("Registration successful")
+        this.router.navigateByUrl("/members")
       },
       error: (err) => {
-        console.log('Registration failed:', err);
+        this.toast.error(`Registration Failed  ${err?.error}`)
       },
     });
   }
