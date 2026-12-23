@@ -12,6 +12,10 @@
       <a routerLink="/messages" routerLinkActive="text-accent">Messages</a>
       }
     </nav>
+
+    @if(busyService.busyRequestCount() > 0){
+    <span class="loading loading-spinner text-accent"></span>
+    }
     <div class="flex align-middle ml-auto gap-3">
 
       <div class="dropdown mr-5 dropdown-end">
@@ -33,15 +37,15 @@
         </ul>
       </div>
 
-      @if (accountService.currentUser()) {
+      @if (accountService.currentUser(); as user) {
       <div class="dropdown dropdown-end">
         <div tabindex="0" role="button" class="flex items-center gap-3 text-white text-xl cursor-pointer">
           <img [src]="accountService.currentUser()?.imageUrl ?? '/images/user.png'" alt="user avatar"
             class="w-8 h-8 rounded-full object-cover" />
-          <span>{{accountService.currentUser()?.displayName}}</span>
+          <span>{{user?.displayName}}</span>
         </div>
         <ul tabindex="-1" class="dropdown-content  menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-          <li><a>Edit Profile</a></li>
+          <li><a routerLink="/members/{{user?.id}}">Edit Profile</a></li>
           <li><a (click)="logout()">Logout</a></li>
         </ul>
       </div>

@@ -4,6 +4,7 @@ import { AccountService } from '../../core/services/account-service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ToastService } from '../../core/services/core/services/toast-service';
 import { themes } from '../theme';
+import { BusyService } from '../../core/services/core/services/busy-service';
 @Component({
   imports: [FormsModule, RouterLink, RouterLinkActive],
   selector: 'app-nav',
@@ -12,6 +13,7 @@ import { themes } from '../theme';
 })
 export class Nav implements OnInit {
   private accountService = inject(AccountService);
+  protected busyService = inject(BusyService);
   private toast = inject(ToastService);
   private document = inject(DOCUMENT);
   private selectedTheme = signal<string>(localStorage.getItem("theme") || 'light');

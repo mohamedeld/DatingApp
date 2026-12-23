@@ -6,12 +6,13 @@ import { lastValueFrom } from 'rxjs';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from '../core/interceptors/core/interceptors/error-interceptor';
 import { jwtTokenInterceptor } from '../core/interceptors/core/interceptors/jwt-token-interceptor';
+import { loadingInterceptor } from '../core/interceptors/core/interceptors/loading-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withViewTransitions(), withComponentInputBinding()),
-    provideHttpClient(withInterceptors([errorInterceptor, jwtTokenInterceptor])),
+    provideHttpClient(withInterceptors([errorInterceptor, jwtTokenInterceptor, loadingInterceptor])),
     provideAppInitializer(async () => {
       const initService = inject(InitService);
       const document = inject(DOCUMENT);

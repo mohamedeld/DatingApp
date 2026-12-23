@@ -21,7 +21,7 @@ export type Photo = {
 
 export type EditableMember = {
     displayName: string;
-    description?: string;
+    description: string;
     city: string;
     country: string;
 }

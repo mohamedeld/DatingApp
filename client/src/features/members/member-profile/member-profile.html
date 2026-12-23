@@ -1,4 +1,4 @@
-@if(member(); as member){
+@if(memberService.member(); as member){
 <div class="flex flex-col gap-3">
   <div class="flex gap-3">
     <span class="font-semibold">Member since:</span>
@@ -9,7 +9,32 @@
     <span>{{member.lastActive | date:'dd MMM yyyy h:mm a' }}</span>
   </div>
   <h3 class="text-lg font-semibold text-primary">About {{member.displayName}}</h3>
+  @if (memberService?.editMode()) {
+  <form (submit)="onSubmit($event)" class="flex flex-col w-full gap-4">
+    <label class="floating-label">
+      <span>Display Name</span>
+      <input class="input w-full" [formField]="profileForm.displayName" placeholder="Display name">
+    </label>
+    <label class="floating-label">
+      <span>Description</span>
+      <textarea class="textarea w-full" [formField]="profileForm.description" placeholder="Description"></textarea>
+    </label>
+    <label class="floating-label">
+      <span>City</span>
+      <input class="input w-full" [formField]="profileForm.city" placeholder="City">
+    </label>
+    <label class="floating-label">
+      <span>Country</span>
+      <input class="input w-full" [formField]="profileForm.country" placeholder="Country">
+    </label>
+    <div class="flex self-end">
+      <button [disabled]="profileForm().invalid()" type="submit" class="btn btn-success">Submit</button>
+    </div>
+  </form>
+  }@else {
   <div>{{member.description}}</div>
+  }
+
 </div>
 
 }

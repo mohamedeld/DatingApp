@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '../core/guards/core/guards/auth-guard';
 import { memberResolver } from '../features/members/member-resolver';
+import { preventUnsavedChangesGuard } from '../core/guards/core/guards/prevent-unsaved-changes-guard';
 
 export const routes: Routes = [
     { path: '', loadComponent: () => import("../features/home/home") },
@@ -17,7 +18,7 @@ export const routes: Routes = [
                 loadComponent: () => import("../features/members/member-detailed/member-detailed"),
                 children: [
                     { path: '', redirectTo: 'profile', pathMatch: 'full' },
-                    { path: 'profile', loadComponent: () => import("../features/members/member-profile/member-profile"), title: 'Profile' },
+                    { path: 'profile', loadComponent: () => import("../features/members/member-profile/member-profile"), title: 'Profile', canDeactivate: [preventUnsavedChangesGuard] },
                     { path: 'photos', loadComponent: () => import("../features/members/member-photos/member-photos"), title: 'Photos' },
                     { path: 'messages', loadComponent: () => import("../features/members/member-messages/member-messages"), title: 'Messages' },
                 ]
