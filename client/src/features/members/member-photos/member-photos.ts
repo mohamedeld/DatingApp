@@ -61,5 +61,14 @@ export default class MemberPhotos {
       }
     })
   }
-  deletePhoto(photoId: number) { }
+  deletePhoto(photoId: number) {
+    this.memberService.deletePhoto(photoId).subscribe({
+      next: () => {
+        this.photos.update(photos => (photos ?? [])?.filter(x => x.id !== photoId))
+      },
+      error: (err) => {
+        this.toast.error("Failed to delete image")
+      }
+    })
+  }
 }
