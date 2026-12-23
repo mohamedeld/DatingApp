@@ -1,8 +1,9 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @plugin "daisyui" {
-   themes: light --default, dark --prefersdark;
- }
+  themes: all;
+}
 
-.input:focus, .input:focus-within{
-    outline: none;
+.input:focus,
+.input:focus-within {
+  outline: none;
 }

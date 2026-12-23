@@ -1,11 +1,11 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
 import { filter } from 'rxjs';
 import { Member } from '../../../shared/models/member.model';
+import { AgePipe } from '../../../core/pipes/core/pipes/age-pipe';
 
 @Component({
-  imports: [AsyncPipe, RouterOutlet, RouterLinkActive, RouterLink],
+  imports: [RouterOutlet, RouterLinkActive, RouterLink, AgePipe],
   selector: 'app-member-detailed',
   styleUrl: './member-detailed.css',
   templateUrl: './member-detailed.html',

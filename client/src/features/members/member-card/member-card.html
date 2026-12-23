@@ -16,7 +16,7 @@
             bg-linear-to-t from-black via-black/75 to-black/0
         ">
     <div class="flex flex-col text-white">
-      <span class="font-semibold">{{member.displayName}}, {{member.dateOfBirth}}</span>
+      <span class="font-semibold">{{member.displayName}}, {{member.dateOfBirth | age}}</span>
       <span class="text-sm">{{member.city}}</span>
     </div>
 
