@@ -1,1 +1,122 @@
-<p>messages works!</p>
+<div class="flex flex-col w-full">
+  <div class="flex justify-between items-center">
+    <div class="tabs tabs-box tabs-lg text-primary w-fit">
+      @for (tab of tabs; track tab.value) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.tab-active]="container() === tab.value"
+          (click)="setContainer(tab.value)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    @if (paginatedMessages()?.metadata; as metadata) {
+      <app-paginator
+        [hidden]="metadata.totalCount === 0"
+        [pageNumber]="metadata.currentPage"
+        [pageSize]="metadata.pageSize"
+        [totalCount]="metadata.totalCount"
+        [totalPages]="metadata.totalPages"
+        (pageChange)="onPageChange($event)"
+      />
+    }
+  </div>
+</div>
+
+<!-- Loading -->
+@if (messageResource.isLoading()) {
+  <div class="flex justify-center items-center py-10">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="ml-3">Loading messages...</span>
+  </div>
+}
+
+<!-- Error -->
+@if (messageResource.error()) {
+  <div class="alert alert-error mt-3">
+    Something went wrong while loading messages.
+
+    <button type="button" class="btn btn-sm" (click)="messageResource.reload()">Retry</button>
+  </div>
+}
+
+<!-- Data -->
+@if (paginatedMessages(); as result) {
+  @if (result.items.length > 0) {
+    <div class="overflow-x-auto mt-3">
+      <table class="table bg-base-100 table-fixed w-full">
+        <thead>
+          <tr>
+            <th class="w-2/9">Sender / Recipient</th>
+            <th class="w-4/9">Message</th>
+            <th class="w-2/9">Date</th>
+            <th class="w-1/9"></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (message of result.items; track message.id) {
+            <tr
+              [class.font-bold]="isInbox() && !message.dateRead"
+              [routerLink]="[
+                '/members',
+                isInbox() ? message.senderId : message.recipientId,
+                'messages',
+              ]"
+              class="hover:bg-base-200 cursor-pointer"
+            >
+              <td class="w-2/9">
+                <div class="flex items-center gap-3">
+                  <div class="h-12 w-12">
+                    <img
+                      class="rounded-full"
+                      [src]="
+                        (isInbox() ? message.senderImageUrl : message.recipientImageUrl) ||
+                        '/user.png'
+                      "
+                      alt="Image of member"
+                    />
+                  </div>
+
+                  <div>
+                    {{ isInbox() ? message.senderDisplayName : message.recipientDisplayName }}
+                  </div>
+                </div>
+              </td>
+
+              <td class="truncate w-4/9">
+                {{ message.content }}
+              </td>
+
+              <td class="w-2/9">
+                {{ message.messageSent | date: 'medium' }}
+              </td>
+
+              <td class="w-1/9">
+                <button
+                  type="button"
+                  /* (click)="confirmDelete($event, message.id)" */
+                  class="btn btn-circle btn-ghost text-error"
+                >
+                  <!-- Keep your existing delete SVG here -->
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="text-center py-10">
+      <p class="text-lg font-semibold">No messages found.</p>
+      <p class="text-sm text-gray-500">
+        You don't have any {{ container().toLowerCase() }} messages yet.
+      </p>
+    </div>
+  }
+}
