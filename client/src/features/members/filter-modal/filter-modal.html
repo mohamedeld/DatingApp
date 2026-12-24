@@ -1,0 +1,77 @@
+<dialog #modal class="modal">
+  <div class="modal-box max-w-lg">
+    <h3 class="text-lg font-bold">Select filters</h3>
+
+    <div class="flex flex-col w-full gap-6 mt-6">
+      <!-- Gender -->
+      <div class="flex justify-between items-center">
+        <span class="font-semibold">Select gender:</span>
+
+        <div class="filter">
+          <button type="button" class="btn btn-square" (click)="resetGender()">x</button>
+
+          <input
+            type="radio"
+            class="btn"
+            [formField]="filterForm.gender"
+            value="male"
+            aria-label="Male"
+          />
+
+          <input
+            type="radio"
+            class="btn"
+            [formField]="filterForm.gender"
+            value="female"
+            aria-label="Female"
+          />
+        </div>
+      </div>
+
+      <!-- Age -->
+      <div class="flex justify-between items-start">
+        <span class="font-semibold">Select age:</span>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex gap-3">
+            <input type="number" class="input w-20" [formField]="filterForm.minAge" />
+
+            <input type="number" class="input w-20" [formField]="filterForm.maxAge" />
+          </div>
+
+          @if (filterForm.minAge().touched() && filterForm.minAge().invalid()) {
+            @for (error of filterForm.minAge().errors(); track error.kind) {
+              <p class="text-error text-xs">{{ error.message }}</p>
+            }
+          }
+
+          @if (filterForm.maxAge().touched() && filterForm.maxAge().invalid()) {
+            @for (error of filterForm.maxAge().errors(); track error.kind) {
+              <p class="text-error text-xs">{{ error.message }}</p>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Order -->
+      <div class="flex justify-between items-center">
+        <span class="font-semibold">Order by:</span>
+
+        <select class="select" [formField]="filterForm.orderBy">
+          <option value="created">Newest members</option>
+          <option value="lastActive">Last active</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-action">
+      <button type="button" class="btn" (click)="close()">Cancel</button>
+
+      <button type="button" class="btn btn-primary" (click)="submit()">Submit</button>
+    </div>
+  </div>
+
+  <form method="dialog" class="modal-backdrop">
+    <button type="submit">Close</button>
+  </form>
+</dialog>

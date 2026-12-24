@@ -27,7 +27,7 @@ export type EditableMember = {
 }
 
 export class MemberParams {
-    gender?: string;
+    gender: string = '';
     minAge = 18;
     maxAge = 100;
     pageNumber = 1;

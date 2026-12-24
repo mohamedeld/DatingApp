@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { EditableMember, Member, Photo } from '../../../../shared/models/member.model';
+import { EditableMember, Member, MemberParams, Photo } from '../../../../shared/models/member.model';
 import { PaginatedResult } from '../../../../shared/models/pagination.model';
 import { tap } from 'rxjs';
 
@@ -11,8 +11,19 @@ export class MemberService {
     private baseUrl = environment.baseUrl;
     editMode = signal(false);
     member = signal<Member | null>(null)
-    getMembers() {
-        return this.http.get<PaginatedResult<Member>>(this.baseUrl + 'members')
+    getMembers(memberParams: MemberParams) {
+        let params = new HttpParams();
+        params = params.append("pageNumber", memberParams?.pageNumber);
+        params = params.append("pageSize", memberParams?.pageSize);
+        params = params.append("minAge", memberParams?.minAge);
+        params = params.append("maxAge", memberParams?.maxAge);
+        if (memberParams?.gender) {
+            params = params.append("gender", memberParams?.gender);
+
+        }
+        return this.http.get<PaginatedResult<Member>>(this.baseUrl + 'members', {
+            params
+        })
     }
     getMember(id: string) {
         return this.http.get<Member>(this.baseUrl + 'members/' + id).pipe(

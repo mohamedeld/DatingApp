@@ -4,7 +4,7 @@ import { Nav } from '../layout/nav/nav';
 import Home from '../features/home/home';
 
 @Component({
-  imports: [RouterOutlet, Nav, Home],
+  imports: [RouterOutlet, Nav],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -1,5 +1,40 @@
-<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
-  @for (member of members$ | async; track member.id) {
-  <app-member-card [member]="member" />
-  }
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h2 class="text-xl font-bold">Members</h2>
+    <p class="text-sm text-gray-500">
+      {{ displayMessage() }}
+    </p>
+  </div>
+
+  <div class="flex gap-2">
+    <button type="button" class="btn btn-outline" (click)="resetFilters()">Reset filters</button>
+
+    <button type="button" class="btn btn-primary" (click)="openModal()">Filters</button>
+  </div>
 </div>
+@if (membersResource.isLoading()) {
+  <div>Loading members...</div>
+}
+
+@if (membersResource.error()) {
+  <div>Something went wrong while loading members.</div>
+}
+
+@if (membersResource.value(); as result) {
+  @if (result.metadata; as metadata) {
+    <app-paginator
+      [pageNumber]="metadata.currentPage"
+      [totalCount]="metadata.totalCount"
+      [pageSize]="metadata.pageSize"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+    @for (member of result.items; track member.id) {
+      <app-member-card [member]="member" />
+    }
+  </div>
+}
+
+<app-filter-modal (filtersChanged)="onFiltersChanged($event)" />
