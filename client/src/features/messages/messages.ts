@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { Paginator } from '../../shared/paginator/paginator';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { ToastService } from '../../core/services/core/services/toast-service';
 
 @Component({
   imports: [Paginator, RouterLink, DatePipe],
@@ -13,7 +14,7 @@ import { DatePipe } from '@angular/common';
 })
 export default class Messages {
   private messageService = inject(MessageService);
-
+  private toast = inject(ToastService);
   protected container = signal('Ibox');
   protected pageNumber = signal(1);
   protected pageSize = signal(5);
@@ -46,5 +47,26 @@ export default class Messages {
   onPageChange(event: { pageNumber: number; pageSize: number }) {
     this.pageNumber.set(event.pageNumber);
     this.pageSize.set(event.pageSize);
+  }
+  confirmDelete(event: Event, id: string) {
+    event.stopPropagation();
+    this.messageService.deleteMessage(id).subscribe({
+      next: () => {
+        this.messageResource.update((prev) => {
+          if (!prev) return prev;
+
+          return {
+            ...prev,
+            items: prev.items.filter((message) => message.id !== id),
+            totalCount: prev.metadata.totalCount - 1,
+          };
+        });
+
+        this.toast.success('Message deleted successfully');
+      },
+      error: () => {
+        this.toast.error('Failed to delete message');
+      },
+    });
   }
 }

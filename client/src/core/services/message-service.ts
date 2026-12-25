@@ -8,6 +8,7 @@ import { Message } from '../../shared/models/message.model';
 export class MessageService {
   private http = inject(HttpClient);
   private readonly baseUrl = environment.baseUrl;
+  // private hubConnection?: HubConnection;
 
   getMessages(container: string, pageNumber: number, pageSize: number) {
     let params = new HttpParams();
@@ -21,5 +22,12 @@ export class MessageService {
 
   getMessageThread(memberId: string) {
     return this.http.get<Message[]>(this.baseUrl + 'messages/thread/' + memberId);
+  }
+  sendMessage(recipientId: string, content: string) {
+    return this.http.post<Message>(this.baseUrl + 'messages', { recipientId, content });
+  }
+
+  deleteMessage(id: string) {
+    return this.http.delete(this.baseUrl + 'messages/' + id);
   }
 }
