@@ -1,12 +1,10 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   resource,
-  signal,
   viewChild,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -29,11 +27,9 @@ export default class MemberMessages {
   private memberId = computed(() => this.memberService.member()?.id);
 
   constructor() {
-    effect(() => {
-      if (this.messageResource.hasValue() && !this.messageResource.isLoading()) {
-        afterNextRender(() => {
-          this.scrollToBottom();
-        });
+    afterRenderEffect(() => {
+      if (this.messageResource.status() === 'resolved') {
+        this.scrollToBottom();
       }
     });
   }
