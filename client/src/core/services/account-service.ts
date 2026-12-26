@@ -13,18 +13,27 @@ export class AccountService {
   currentUser = signal<User | null>(null);
 
   login(credentials: ILogin) {
-    return this.http.post<User>(this.apiUrl + 'account/login', credentials).pipe(
-      tap((user) => {
-        if (user) {
-          this.setCurrentUser(user);
-        }
-      }),
-    );
+    return this.http
+      .post<User>(this.apiUrl + 'account/login', credentials, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((user) => {
+          if (user) {
+            this.setCurrentUser(user);
+            this.startTokenRefreshInterval();
+          }
+        }),
+      );
   }
   logout() {
-    localStorage.removeItem('user');
-    this.currentUser.set(null);
-    this.likeService.clearLikeIds();
+    this.http.post(this.apiUrl + 'account/logout', {}, { withCredentials: true }).subscribe({
+      next: () => {
+        localStorage.removeItem('filters');
+        this.likeService.clearLikeIds();
+        this.currentUser.set(null);
+      },
+    });
   }
 
   setCurrentUser(user: User) {
@@ -35,13 +44,18 @@ export class AccountService {
   }
 
   register(creds: RegisterCreds) {
-    return this.http.post<User>(this.apiUrl + 'account/register', creds).pipe(
-      tap((user) => {
-        if (user) {
-          this.setCurrentUser(user);
-        }
-      }),
-    );
+    return this.http
+      .post<User>(this.apiUrl + 'account/register', creds, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((user) => {
+          if (user) {
+            this.setCurrentUser(user);
+            this.startTokenRefreshInterval();
+          }
+        }),
+      );
   }
   private getRolesFromToken(user: User): string[] {
     const payload = user?.token?.split('.')[1];
@@ -49,5 +63,29 @@ export class AccountService {
     const jsonPayload = JSON.parse(decoded);
 
     return Array.isArray(jsonPayload?.role) ? jsonPayload?.role : [jsonPayload?.role];
+  }
+  refreshToken() {
+    return this.http.post<User>(
+      this.apiUrl + 'account/refresh-token',
+      {},
+      { withCredentials: true },
+    );
+  }
+  startTokenRefreshInterval() {
+    setInterval(
+      () => {
+        this.http
+          .post<User>(this.apiUrl + 'account/refresh-token', {}, { withCredentials: true })
+          .subscribe({
+            next: (user) => {
+              this.setCurrentUser(user);
+            },
+            error: () => {
+              this.logout();
+            },
+          });
+      },
+      14 * 24 * 60 * 60 * 1000,
+    ); // 14 days
   }
 }

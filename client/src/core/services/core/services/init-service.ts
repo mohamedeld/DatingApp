@@ -1,18 +1,18 @@
 import { inject, Service } from '@angular/core';
+import { tap } from 'rxjs';
 import { AccountService } from '../../account-service';
-import { of } from 'rxjs';
 
 @Service()
 export class InitService {
-    private accountService = inject(AccountService);
-
-    init() {
-        const userStr = localStorage.getItem("user");
-        if (!userStr) return of(null);
-        const user = JSON.parse(userStr);
-        this.accountService.setCurrentUser(user);
-
-
-        return of(null)
-    }
+  private accountService = inject(AccountService);
+  init() {
+    return this.accountService.refreshToken().pipe(
+      tap((user) => {
+        if (user) {
+          this.accountService.setCurrentUser(user);
+          this.accountService.startTokenRefreshInterval();
+        }
+      }),
+    );
+  }
 }
