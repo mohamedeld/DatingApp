@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { MessageService } from '../../../core/services/message-service';
 import { MemberService } from '../../../core/services/core/services/member-service';
+import { PresenceService } from '../../../core/services/presence-service';
 
 @Component({
   imports: [FormsModule, DatePipe],
@@ -23,6 +24,7 @@ export default class MemberMessages {
   protected messageEndRef = viewChild<ElementRef>('messageEndRef');
   private messageService = inject(MessageService);
   private memberService = inject(MemberService);
+  protected presenceService = inject(PresenceService);
   protected messageContent = '';
   private memberId = computed(() => this.memberService.member()?.id);
 

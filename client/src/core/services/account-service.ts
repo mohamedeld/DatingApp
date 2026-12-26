@@ -4,12 +4,15 @@ import { environment } from '../../environments/environment';
 import { ILogin, RegisterCreds, User } from '../../shared/models/auth.model';
 import { tap } from 'rxjs';
 import { LikesService } from './likes-service';
+import { PresenceService } from './presence-service';
+import { HubConnectionState } from '@microsoft/signalr';
 
 @Service()
 export class AccountService {
   private http = inject(HttpClient);
   private readonly apiUrl = environment.baseUrl;
   private readonly likeService = inject(LikesService);
+  private presenceService = inject(PresenceService);
   currentUser = signal<User | null>(null);
 
   login(credentials: ILogin) {
@@ -41,6 +44,9 @@ export class AccountService {
     this.currentUser.set(user);
     localStorage.setItem('user', JSON.stringify(user));
     this.likeService.getLikeIds();
+    if (this.presenceService.hubConnection?.state !== HubConnectionState.Connected) {
+      this.presenceService.createHubConnection(user);
+    }
   }
 
   register(creds: RegisterCreds) {

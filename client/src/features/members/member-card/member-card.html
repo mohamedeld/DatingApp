@@ -9,7 +9,9 @@
       class="rounded-lg"
     />
 
-    <span class="status status-success status-xl absolute top-3 left-3"></span>
+    @if (isOnline()) {
+      <span class="status status-success status-xl absolute top-3 left-3"></span>
+    }
 
     <button
       type="button"

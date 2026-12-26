@@ -19,8 +19,9 @@
         >
           <div
             class="chat-image avatar"
-            /* [class.avatar-online]="presenceService.onlineUsers()
-                            .includes(message.senderId || message.recipientId)" */
+            [class.avatar-online]="
+              presenceService.onlineUsers().includes(message.senderId || message.recipientId)
+            "
           >
             <div class="w-10 rounded-full">
               <img alt="image of user" [src]="message.senderImageUrl || '/images/user.png'" />
