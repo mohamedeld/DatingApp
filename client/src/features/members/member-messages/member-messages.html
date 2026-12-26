@@ -10,8 +10,8 @@
         <p class="text-error">Failed to load messages.</p>
         <button class="btn btn-sm btn-outline" (click)="messageResource.reload()">Try again</button>
       </div>
-    } @else if (messageResource.hasValue()) {
-      @for (message of messageResource.value(); track message.id) {
+    } @else {
+      @for (message of messageService.messageThread(); track message.id) {
         <div
           class="chat"
           [class.chat-start]="!message.currentUserSender"

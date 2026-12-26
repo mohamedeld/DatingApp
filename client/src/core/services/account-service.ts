@@ -13,6 +13,7 @@ export class AccountService {
   private readonly apiUrl = environment.baseUrl;
   private readonly likeService = inject(LikesService);
   private presenceService = inject(PresenceService);
+  private tokenRefreshInterval?: number;
   currentUser = signal<User | null>(null);
 
   login(credentials: ILogin) {
@@ -30,13 +31,24 @@ export class AccountService {
       );
   }
   logout() {
+    this.clearSession();
     this.http.post(this.apiUrl + 'account/logout', {}, { withCredentials: true }).subscribe({
-      next: () => {
-        localStorage.removeItem('filters');
-        this.likeService.clearLikeIds();
-        this.currentUser.set(null);
-      },
+      error: () => {
+        // The local session is already cleared above.
+      }
     });
+  }
+
+  clearSession() {
+    if (this.tokenRefreshInterval !== undefined) {
+      window.clearInterval(this.tokenRefreshInterval);
+      this.tokenRefreshInterval = undefined;
+    }
+    this.presenceService.stopHubConnection();
+    localStorage.removeItem('filters');
+    localStorage.removeItem('user');
+    this.likeService.clearLikeIds();
+    this.currentUser.set(null);
   }
 
   setCurrentUser(user: User) {
@@ -78,7 +90,11 @@ export class AccountService {
     );
   }
   startTokenRefreshInterval() {
-    setInterval(
+    if (this.tokenRefreshInterval !== undefined) {
+      window.clearInterval(this.tokenRefreshInterval);
+    }
+
+    this.tokenRefreshInterval = window.setInterval(
       () => {
         this.http
           .post<User>(this.apiUrl + 'account/refresh-token', {}, { withCredentials: true })
@@ -87,11 +103,11 @@ export class AccountService {
               this.setCurrentUser(user);
             },
             error: () => {
-              this.logout();
+              this.clearSession();
             },
           });
       },
-      14 * 24 * 60 * 60 * 1000,
-    ); // 14 days
+      6 * 24 * 60 * 60 * 1000,
+    );
   }
 }

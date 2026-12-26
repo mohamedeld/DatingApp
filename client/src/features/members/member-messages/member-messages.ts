@@ -4,6 +4,9 @@ import {
   computed,
   ElementRef,
   inject,
+  input,
+  OnInit,
+  OnDestroy,
   resource,
   viewChild,
 } from '@angular/core';
@@ -20,22 +23,30 @@ import { PresenceService } from '../../../core/services/presence-service';
   styleUrl: './member-messages.css',
   templateUrl: './member-messages.html',
 })
-export default class MemberMessages {
+export default class MemberMessages implements OnInit, OnDestroy {
   protected messageEndRef = viewChild<ElementRef>('messageEndRef');
-  private messageService = inject(MessageService);
+  messageService = inject(MessageService);
   private memberService = inject(MemberService);
+  id = input<string>('');
   protected presenceService = inject(PresenceService);
   protected messageContent = '';
   private memberId = computed(() => this.memberService.member()?.id);
 
   constructor() {
     afterRenderEffect(() => {
-      if (this.messageResource.status() === 'resolved') {
+      if (this.messageService.messageThread().length) {
         this.scrollToBottom();
       }
     });
   }
-
+  ngOnInit(): void {
+    const recipientId = this.memberService.member()?.id || this.id();
+    if (!recipientId) throw new Error('Cannot connect to hub');
+    this.messageService.createHubConnection(recipientId);
+  }
+  ngOnDestroy(): void {
+    this.messageService.stopHubConnection();
+  }
   protected messageResource = resource({
     params: () => {
       const memberId = this.memberId();
@@ -44,28 +55,21 @@ export default class MemberMessages {
     },
     loader: async ({ params }) => {
       const messages = await firstValueFrom(this.messageService.getMessageThread(params.memberId));
-      return messages.map((message) => ({
+      const mappedMessages = messages.map((message) => ({
         ...message,
-        currentSender: message.senderId !== params.memberId,
+        currentUserSender: message.senderId !== params.memberId,
       }));
+      this.messageService.messageThread.set(mappedMessages);
+      return mappedMessages;
     },
   });
   sendMessage() {
     const recipientId = this.memberService.member()?.id;
-    if (!recipientId) return;
-    this.messageService.sendMessage(recipientId, this.messageContent).subscribe({
-      next: (message) => {
-        this.messageResource.update((messages) => [
-          ...(messages ?? []),
-          {
-            ...message,
-            currentSender: message.senderId !== recipientId,
-            currentUserSender: true,
-          },
-        ]);
-        this.messageContent = '';
-      },
-    });
+    const content = this.messageContent.trim();
+    if (!recipientId || !content) return;
+    this.messageService.sendMessage(recipientId, content)?.then(() => {
+      this.messageContent = '';
+    }).catch((error) => console.log(error));
   }
   scrollToBottom() {
     if (this.messageEndRef()) {

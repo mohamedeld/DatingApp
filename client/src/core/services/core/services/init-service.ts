@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { tap } from 'rxjs';
+import { catchError, EMPTY, tap } from 'rxjs';
 import { AccountService } from '../../account-service';
 
 @Service()
@@ -12,6 +12,10 @@ export class InitService {
           this.accountService.setCurrentUser(user);
           this.accountService.startTokenRefreshInterval();
         }
+      }),
+      catchError(() => {
+        this.accountService.clearSession();
+        return EMPTY;
       }),
     );
   }
